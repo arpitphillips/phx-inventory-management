@@ -37,9 +37,9 @@ KIT_MAP = {
     "P0 KIT": ("P6", "P0 Kit"),
     "P0": ("P6", "P0 Kit"),
     "Q": ("P7", "Q (Office / Misc)"),
-    "A-KIT MGX (RED BAG)": ("P8", "A-Kit MGX (Red Bag)"),
-    "B-KIT MGX (THINK TANK)": ("P9", "B-Kit MGX (Think Tank)"),
-    "GENERAL": ("P10", "MGX General"),
+    "A-KIT MGX (RED BAG)": ("V1", "A-Kit MGX (Red Bag)"),
+    "B-KIT MGX (THINK TANK)": ("V2", "B-Kit MGX (Think Tank)"),
+    "GENERAL": ("GEN", "MGX General"),
 }
 
 
@@ -49,7 +49,7 @@ def resolve_kit(kit_raw: str, crew: str):
         return KIT_MAP[key]
     # Fallback: empty / unknown kit -> bucket by crew
     if norm(crew).upper() == "MGX":
-        return ("P10", "MGX General")
+        return ("GEN", "MGX General")
     return ("P0X", norm(kit_raw) or "Unassigned")
 
 
