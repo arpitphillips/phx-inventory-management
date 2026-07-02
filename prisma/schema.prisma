@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          String    @default("USER") // ADMIN or USER
+  sectionId     String?
+  section       Section?  @relation(fields: [sectionId], references: [id])
+  requisitions  Requisition[]
+  accounts      Account[]
+  sessions      Session[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Section {
+  id    String @id @default(cuid())
+  name  String @unique
+  users User[]
+  kits  Kit[]
+}
+
+model Kit {
+  id        String  @id @default(cuid())
+  name      String  @unique
+  sectionId String?
+  section   Section? @relation(fields: [sectionId], references: [id])
+  items     Item[]
+}
+
+model Item {
+  id            String  @id @default(cuid())
+  itemCode      String? @unique
+  category      String?
+  make          String?
+  model         String?
+  mount         String?
+  aperture      String?
+  type          String?
+  details       String?
+  serialNumber  String?
+  purchaseDate  String?
+  purchasePrice String?
+  vendor        String?
+  warranty      String?
+  photographer  String?
+  crew          String?
+  location      String?
+  status        String?
+  verified      String?
+  notes         String?
+  
+  kitId         String?
+  kit           Kit?    @relation(fields: [kitId], references: [id])
+  
+  requisitionItems RequisitionItem[]
+}
+
+model Requisition {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  status    String   @default("PENDING") // PENDING, APPROVED, REJECTED, RETURNED
+  startDate DateTime?
+  endDate   DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  items     RequisitionItem[]
+}
+
+model RequisitionItem {
+  requisitionId String
+  itemId        String
+  
+  requisition   Requisition @relation(fields: [requisitionId], references: [id], onDelete: Cascade)
+  item          Item        @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  
+  @@id([requisitionId, itemId])
+}
+
+model Account {
+  id                 String  @id @default(cuid())
+  userId             String
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?
+  access_token       String?
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
